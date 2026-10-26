@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+received_files/*
+!received_files/.gitkeep
+logs/*
+!logs/.gitkeep
+keys/*
+!keys/.gitkeep
+evidence/wireshark/*
+!evidence/wireshark/.gitkeep
+evidence/screenshots/*
+!evidence/screenshots/.gitkeep
+*.part
