@@ -171,11 +171,8 @@ class SecureChannel:
 
         if len(plaintext) > MAX_PLAINTEXT_SIZE:
             raise SecureRecordError("decrypted record exceeds allowed plaintext size")
-        if self.receive_sequence == MAX_SEQUENCE:
-            # The last sequence value may be used once, but this channel cannot
-            # accept another record afterward.
-            self.receive_sequence += 1
-        else:
-            self.receive_sequence += 1
+        # The last sequence value may be used once, but this channel cannot
+        # accept another record afterward.
+        self.receive_sequence += 1
 
         return SecureRecord(sequence, direction, record_type, plaintext)
