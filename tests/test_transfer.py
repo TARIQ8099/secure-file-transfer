@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import socket
 import tempfile
 import threading
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from client import send_file
 from protocol import recv_json, send_json
+from secure_server import validate_metadata as secure_validate_metadata
 from server import handle_client, validate_metadata
 
 
@@ -130,6 +132,22 @@ class TransferIntegrationTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "must not contain a path"):
             validate_metadata(metadata, max_file_size=1024)
+
+    def test_metadata_rejects_unsafe_windows_names(self) -> None:
+        unsafe = ["D:evil.txt", "C:evil.txt", "ab:stream", "a<b.txt"]
+        if os.name == "nt":  # reserved names are only checked on Windows
+            unsafe += ["CON", "NUL", "notes.txt ", "notes.txt."]
+        safe = ["hello.txt", "100MB.bin", "one-MB.txt", "hello (1).txt"]
+        digest = hashlib.sha256(b"").hexdigest()
+        for validate in (validate_metadata, secure_validate_metadata):
+            for name in unsafe:
+                with self.subTest(server=validate.__module__, name=name):
+                    with self.assertRaises(ValueError):
+                        validate({"file_name": name, "size": 0, "sha256": digest}, max_file_size=1024)
+            for name in safe:
+                with self.subTest(server=validate.__module__, name=name):
+                    result = validate({"file_name": name, "size": 0, "sha256": digest}, max_file_size=1024)
+                    self.assertEqual(result[0], name)
 
 
 if __name__ == "__main__":

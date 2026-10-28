@@ -12,6 +12,7 @@ import hashlib
 import ipaddress
 import json
 import logging
+import os
 import re
 import socket
 import uuid
@@ -24,6 +25,8 @@ PORT = 5001
 CHUNK_SIZE = 64 * 1024
 DEFAULT_MAX_FILE_SIZE = 1024 * 1024 * 1024  # 1 GiB
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+# ":" also blocks drive-relative names such as "D:evil.txt", which escape the output folder.
+WINDOWS_BAD_CHARS = set('<>:"|?*')
 
 logging.basicConfig(
     level=logging.INFO,
@@ -42,6 +45,10 @@ def validate_metadata(metadata: dict, max_file_size: int) -> tuple[str, int, str
         raise ValueError("invalid file name")
     if filename in {".", ".."} or "/" in filename or "\\" in filename:
         raise ValueError("file name must not contain a path")
+    if WINDOWS_BAD_CHARS & set(filename):
+        raise ValueError("file name contains a character Windows does not allow")
+    if os.name == "nt" and os.path.isreserved(filename):
+        raise ValueError("file name is reserved on Windows")
     if any(ord(character) < 32 for character in filename):
         raise ValueError("file name contains control characters")
     if type(size) is not int or size < 0 or size > max_file_size:
@@ -84,6 +91,8 @@ def handle_client(
             metadata, max_file_size
         )
         destination = choose_destination(output_path, filename)
+        if destination.resolve().parent != output_path.resolve():
+            raise ValueError("file name must not contain a path")
         send_json(conn, {"status": "ready", "message": "metadata accepted"})
     except (ProtocolError, ValueError, OSError) as exc:
         LOG.warning("Rejected connection from %s: %s", address, exc)

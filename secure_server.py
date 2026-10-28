@@ -7,6 +7,7 @@ import hashlib
 import ipaddress
 import json
 import logging
+import os
 import re
 import socket
 import uuid
@@ -44,6 +45,8 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 5002
 DEFAULT_MAX_FILE_SIZE = 1024 * 1024 * 1024  # 1 GiB
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+# ":" also blocks drive-relative names such as "D:evil.txt", which escape the output folder.
+WINDOWS_BAD_CHARS = set('<>:"|?*')
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 LOG = logging.getLogger("secure-file-transfer-server")
@@ -78,6 +81,10 @@ def validate_metadata(metadata: dict[str, Any], max_file_size: int) -> tuple[str
         raise ValueError("invalid file name")
     if filename in {".", ".."} or "/" in filename or "\\" in filename:
         raise ValueError("file name must not contain a path")
+    if WINDOWS_BAD_CHARS & set(filename):
+        raise ValueError("file name contains a character Windows does not allow")
+    if os.name == "nt" and os.path.isreserved(filename):
+        raise ValueError("file name is reserved on Windows")
     if any(ord(character) < 32 for character in filename):
         raise ValueError("file name contains control characters")
     if type(size) is not int or size < 0 or size > max_file_size:
@@ -138,6 +145,8 @@ def handle_client(
         metadata = _parse_json(record.plaintext)
         filename, expected_size, expected_digest = validate_metadata(metadata, max_file_size)
         destination = choose_destination(output_path, filename)
+        if destination.resolve().parent != output_path.resolve():
+            raise ValueError("file name must not contain a path")
 
         temp_path = output_path / f".{uuid.uuid4().hex}.part"
         channel.send_record(
