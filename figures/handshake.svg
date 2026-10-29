@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2937">
+  <title>Handshake and record exchange in secure mode</title>
+  <defs>
+    <marker id="hs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="rec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="800" fill="#ffffff"/>
+
+  <!-- Participants and lifelines -->
+  <rect x="130" y="18" width="200" height="54" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="230" y="42" text-anchor="middle" font-weight="700">Client</text>
+  <text x="230" y="62" text-anchor="middle" font-size="13" font-family="Consolas, monospace">secure_client.py</text>
+  <rect x="670" y="18" width="200" height="54" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="770" y="42" text-anchor="middle" font-weight="700">Server</text>
+  <text x="770" y="62" text-anchor="middle" font-size="13" font-family="Consolas, monospace">secure_server.py</text>
+  <line x1="230" y1="72" x2="230" y2="762" stroke="#94a3b8" stroke-dasharray="5 5"/>
+  <line x1="770" y1="72" x2="770" y2="762" stroke="#94a3b8" stroke-dasharray="5 5"/>
+
+  <text x="500" y="100" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">Handshake: JSON messages, each with a 4-byte length prefix</text>
+
+  <!-- 1 server_hello -->
+  <text x="500" y="130" text-anchor="middle">1  server_hello: version 1, nonce Ns (32 random bytes)</text>
+  <line x1="768" y1="140" x2="234" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#hs)"/>
+
+  <rect x="40" y="160" width="380" height="50" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="56" y="181" font-size="13">Client picks random S and Nc (32 bytes each)</text>
+  <text x="56" y="200" font-size="13">and encrypts S for the pinned server key</text>
+
+  <!-- 2 client_key_exchange -->
+  <text x="500" y="238" text-anchor="middle">2  client_key_exchange: Nc, E = RSA-OAEP(server key, S)</text>
+  <text x="500" y="256" text-anchor="middle" font-size="13" fill="#475569">signature = RSA-PSS(client key, label || Ns || Nc || len(E) || E)</text>
+  <line x1="232" y1="266" x2="766" y2="266" stroke="#334155" stroke-width="2" marker-end="url(#hs)"/>
+
+  <rect x="40" y="300" width="380" height="36" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="56" y="323" font-size="13">Client derives K_enc and K_mac with the same HKDF</text>
+
+  <rect x="560" y="286" width="420" height="116" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="576" y="308" font-size="13" font-weight="600">Server checks, in this order:</text>
+  <text x="576" y="328" font-size="13">1. E and the signature have RSA-3072 sizes</text>
+  <text x="576" y="348" font-size="13">2. the signature verifies with the pinned client key</text>
+  <text x="576" y="368" font-size="13">3. RSA-OAEP decrypts S</text>
+  <text x="576" y="388" font-size="13">4. HKDF-SHA256(S, salt Ns || Nc) gives K_enc, K_mac</text>
+
+  <!-- 3 server_finished -->
+  <text x="500" y="432" text-anchor="middle">3  server_finished: HMAC-SHA256(K_mac, label || Ns || Nc)</text>
+  <line x1="768" y1="442" x2="234" y2="442" stroke="#334155" stroke-width="2" marker-end="url(#hs)"/>
+  <rect x="40" y="458" width="380" height="36" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="56" y="481" font-size="13">Client compares in constant time, stops on mismatch</text>
+
+  <!-- Records -->
+  <line x1="40" y1="528" x2="960" y2="528" stroke="#0f766e" stroke-dasharray="6 5"/>
+  <rect x="200" y="538" width="600" height="20" fill="#ffffff"/>
+  <text x="500" y="552" text-anchor="middle" font-size="13" font-weight="600" fill="#0f766e">Records: AES-256-CBC with a new random IV, HMAC-SHA256 over header, IV and ciphertext</text>
+
+  <text x="500" y="582" text-anchor="middle">4  metadata (seq 0): file name, size, SHA-256</text>
+  <line x1="232" y1="592" x2="766" y2="592" stroke="#0f766e" stroke-width="2" marker-end="url(#rec)"/>
+  <text x="500" y="622" text-anchor="middle">5  response (seq 0): ready</text>
+  <line x1="768" y1="632" x2="234" y2="632" stroke="#0f766e" stroke-width="2" marker-end="url(#rec)"/>
+  <text x="500" y="662" text-anchor="middle">6  data (seq 1 to n): up to 64 KiB of the file each</text>
+  <line x1="232" y1="672" x2="766" y2="672" stroke="#0f766e" stroke-width="2" marker-end="url(#rec)"/>
+  <text x="500" y="702" text-anchor="middle">7  end of file (seq n+1): empty</text>
+  <line x1="232" y1="712" x2="766" y2="712" stroke="#0f766e" stroke-width="2" marker-end="url(#rec)"/>
+  <text x="500" y="742" text-anchor="middle">8  result (seq 1): saved name, size and SHA-256, or an error</text>
+  <line x1="768" y1="752" x2="234" y2="752" stroke="#0f766e" stroke-width="2" marker-end="url(#rec)"/>
+
+  <text x="500" y="788" text-anchor="middle" font-size="13" fill="#475569">On any failed check the server deletes the .part file, logs the time, peer and reason, and closes the connection.</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 490" width="1000" height="490" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2937">
+  <title>System architecture and test setup</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="490" fill="#ffffff"/>
+  <rect x="12" y="12" width="976" height="466" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+  <text x="32" y="42" font-size="15" font-weight="600" fill="#475569">Windows 11 laptop: all traffic stays on the loopback interface (127.0.0.1)</text>
+
+  <!-- Sender -->
+  <rect x="32" y="62" width="270" height="200" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="50" y="90" font-size="17" font-weight="700">Sender</text>
+  <text x="50" y="118"><tspan font-family="Consolas, monospace">client.py</tspan> · plain mode</text>
+  <text x="50" y="142"><tspan font-family="Consolas, monospace">secure_client.py</tspan> · secure mode</text>
+  <text x="50" y="174" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">keys/</tspan>: encrypted client private</text>
+  <text x="50" y="194" font-size="13" fill="#475569">key and pinned server public key</text>
+  <text x="50" y="222" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">sample_files/</tspan>: test inputs</text>
+
+  <!-- Relay -->
+  <rect x="365" y="62" width="270" height="200" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="383" y="90" font-size="17" font-weight="700">Test tools (tests only)</text>
+  <text x="383" y="118"><tspan font-family="Consolas, monospace">relay.py</tspan> · default port 5003</text>
+  <text x="383" y="142"><tspan font-family="Consolas, monospace">relay_reorder_test.py</tspan> · reorder</text>
+  <text x="383" y="166"><tspan font-family="Consolas, monospace">handshake_replay_test.py</tspan> · T3</text>
+  <text x="383" y="196" font-size="13" fill="#475569">Change, repeat, drop or reorder one</text>
+  <text x="383" y="216" font-size="13" fill="#475569">client record, or replay a recorded</text>
+  <text x="383" y="236" font-size="13" fill="#475569">key exchange in a new session</text>
+
+  <!-- Receiver -->
+  <rect x="698" y="62" width="270" height="200" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="716" y="90" font-size="17" font-weight="700">Receiver</text>
+  <text x="716" y="118"><tspan font-family="Consolas, monospace">server.py</tspan> · port 5001</text>
+  <text x="716" y="142"><tspan font-family="Consolas, monospace">secure_server.py</tspan> · port 5002</text>
+  <text x="716" y="174" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">keys/</tspan>: encrypted server private</text>
+  <text x="716" y="194" font-size="13" fill="#475569">key and pinned client public key</text>
+  <text x="716" y="222" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">received_files/</tspan>: .part file,</text>
+  <text x="716" y="242" font-size="13" fill="#475569">size and SHA-256 check, rename</text>
+
+  <!-- Test path through the relay -->
+  <line x1="304" y1="162" x2="361" y2="162" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="333" y="152" font-size="12" text-anchor="middle" fill="#475569">tests</text>
+  <line x1="637" y1="162" x2="694" y2="162" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="666" y="152" font-size="12" text-anchor="middle" fill="#475569">forward</text>
+
+  <!-- Direct path -->
+  <polyline points="167,264 167,300 833,300 833,268" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="500" y="322" font-size="13" text-anchor="middle" fill="#0f766e">Normal use: the client connects straight to the server</text>
+
+  <!-- Wireshark -->
+  <line x1="257" y1="300" x2="257" y2="343" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="32" y="345" width="450" height="118" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="50" y="372" font-size="16" font-weight="700">Wireshark with Npcap</text>
+  <text x="50" y="398" font-size="13" fill="#475569">Captures loopback traffic (<tspan font-family="Consolas, monospace">\Device\NPF_Loopback</tspan>)</text>
+  <text x="50" y="422" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">plain-mode.pcapng</tspan> · 25 Oct 2026, 22:14 to 22:46</text>
+  <text x="50" y="446" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">secure-mode.pcapng</tspan> · 25 Oct 2026, 22:52 to 22:55</text>
+
+  <!-- Negative-test copies -->
+  <rect x="518" y="345" width="450" height="118" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="536" y="372" font-size="16" font-weight="700">Server copies for negative tests</text>
+  <text x="536" y="398" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">fake_server_test/</tspan> · port 5004 · other server key (T5)</text>
+  <text x="536" y="422" font-size="13" fill="#475569"><tspan font-family="Consolas, monospace">unknown_client_test/</tspan> · port 5005 · untrusted client key (T6)</text>
+  <text x="536" y="446" font-size="13" fill="#475569">Same code as the main programs, own local keys</text>
+</svg>

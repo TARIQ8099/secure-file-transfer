@@ -58,10 +58,12 @@ Automated tests (these use temporary in-memory keys, not your own keys):
 
 The handshake, the secure records and the attack relay are described in `README_MILESTONE_2B.md`, `README_MILESTONE_3.md` and `README_MILESTONE_4.md`. The fake-server and unknown-client tests in `fake_server_test/` and `unknown_client_test/` need extra local test keys that are not included in this repository.
 
+The design, the test results and the known limitations are written up in `REPORT.md`. `EVIDENCE_INDEX.md` lists the evidence behind each result.
+
 ## Academic Project and Contact
 
 This project was developed as part of a university Network Security course to demonstrate secure file transfer, cryptographic authentication, file integrity verification and controlled security testing. It is intended for educational and demonstration purposes and is not a replacement for TLS or a production-ready file-transfer solution.
 
-If you would like to reproduce the experiments, learn about the implementation, or need help setting up the project, you are welcome to contact me using the contact details on my portfolio.
+If you would like to reproduce the experiments, learn about the implementation, or need help setting up the project, you are welcome to contact me using the contact details on [my portfolio](https://tariq8099.github.io).
 
 The private keys and passphrases needed to run this project are not included in this repository. Generate your own keys as described in Setup. If you need specific demonstration credentials to reproduce a test, please contact me privately to discuss an appropriate way to do it.
